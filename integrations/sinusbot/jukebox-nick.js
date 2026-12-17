@@ -38,10 +38,15 @@ registerPlugin({
     const titleOnly = String(config.format || '0') === '0';
     let current = null;
 
+    /** Cuts the text to the TeamSpeak nickname limit, with an ellipsis at the end. */
     function shorten(text) {
         return text.length <= MAX_NICK ? text : text.slice(0, MAX_NICK - 1).trimEnd() + '…';
     }
 
+    /**
+     * Turns the stream title into "Artist - Title", or only the title if the script is set to that.
+     * Returns an empty string while nothing plays, because librespot then sends its device name as the title.
+     */
     function songOf(track) {
         if (!track) return '';
         let artist = (track.tempArtist() || '').trim();
@@ -56,6 +61,7 @@ registerPlugin({
         return titleOnly && title ? title : full;
     }
 
+    /** Sets the bot's nickname, or the idle nickname without a song. Only changes it if it's different. */
     function show(text) {
         const nick = shorten(text || idleNick);
         if (nick === current) return;

@@ -46,6 +46,7 @@ SILENCE = bytes(CHUNK)
 
 
 def log(*args):
+    """Prints a log line with the time to stderr."""
     print(time.strftime("%H:%M:%S"), *args, file=sys.stderr, flush=True)
 
 
@@ -56,6 +57,8 @@ pcm_lock = threading.Condition()
 
 
 def librespot_cmd():
+    """The librespot command line. LIBRESPOT_CMD replaces it completely, otherwise librespot plays
+    into a pipe and calls this script with --event on every player event."""
     if LIBRESPOT_CMD:
         return shlex.split(LIBRESPOT_CMD)
     return [
@@ -67,6 +70,7 @@ def librespot_cmd():
 
 
 def set_now_playing(title):
+    """Saves the current song title. Written to a temporary file first, so readers never see half a title."""
     tmp = NOW_PLAYING + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(title)
@@ -74,6 +78,8 @@ def set_now_playing(title):
 
 
 def handle_event():
+    """Runs when librespot reports a player event (started with --event): saves "Artist - Title"
+    on a track change and clears it when playback stops."""
     event = os.environ.get("PLAYER_EVENT")
     if event == "track_changed":
         artists = ", ".join(a for a in os.environ.get("ARTISTS", "").split("\n") if a)
@@ -88,6 +94,7 @@ now_playing_cache = {"mtime": None, "title": ""}
 
 
 def now_playing():
+    """The current song title. The file is only read again when it changed."""
     try:
         mtime = os.stat(NOW_PLAYING).st_mtime_ns
     except OSError:
@@ -103,6 +110,8 @@ def now_playing():
 
 
 def icy_block(title):
+    """Builds the ICY metadata block with the stream title, as radio players expect it between the audio:
+    a length byte in 16-byte steps followed by the padded text."""
     text = (title or NAME).replace("'", "\u2019")
     payload = f"StreamTitle='{text}';".encode("utf-8")[:255 * 16]
     length = -(-len(payload) // 16)
@@ -163,6 +172,7 @@ def run_librespot():
 # ---------- real-time pacing + MP3 encoding ----------
 
 def encoder():
+    """Starts ffmpeg, which turns the raw PCM into an MP3 stream."""
     return subprocess.Popen(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "s16le", "-ar", str(RATE), "-ac", str(CHANNELS),
          "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", MP3_BITRATE, "-write_xing", "0", "-flush_packets", "1",
@@ -208,6 +218,8 @@ listeners_lock = threading.Lock()
 
 
 def broadcast(ff):
+    """Hands every MP3 chunk from ffmpeg to all listeners. Ends the program if the encoder stops,
+    so the container restarts it."""
     while True:
         data = ff.stdout.read1(4096)
         if not data:
@@ -238,6 +250,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_HEAD(self):
+        """Answers HEAD requests for the stream, so players can check it without starting to listen."""
         if self.path.split("?")[0] != STREAM_PATH:
             return self.send_error(404)
         self.send_response(200)
@@ -246,6 +259,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        """Serves /health and the MP3 stream. Players that ask for ICY metadata get the song title
+        every ICY_METAINT bytes, but only when it changed. A listener that gets no data for
+        10 seconds is dropped."""
         path = self.path.split("?")[0]
         if path == "/health":
             body = f"ok, {len(listeners)} listener(s), logged in: {os.path.exists(CREDENTIALS) or bool(LIBRESPOT_CMD)}\n".encode()
@@ -297,6 +313,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    """Starts librespot, the pacer, the encoder and the HTTP server.
+    Called with --event, it only handles a librespot player event and exits."""
     if sys.argv[1:] == ["--event"]:
         handle_event()
         return
