@@ -2,7 +2,7 @@ registerPlugin({
     name: 'Jukebox Nick',
     version: '1.0.0',
     description: 'Sets the bot nickname to the song currently playing on the jukebox stream.',
-    author: 'newtox <futzy261@gmail.com>',
+    author: 'newtox <justin.lys26@gmail.com>',
     backends: ['ts3'],
     engine: '>= 1.0.0',
     vars: [
