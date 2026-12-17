@@ -8,13 +8,15 @@ in WorkAdventure, a browser. Like a jam session: one person with Spotify Premium
 Spotify app ──(Connect)──▶ librespot ──PCM──▶ pacer ──▶ ffmpeg (MP3) ──HTTP──▶ listeners
 ```
 
+Note: Spotify's terms don't allow rebroadcasting its music. Keep the stream private (bound to localhost or a
+hard-to-guess `STREAM_PATH`) and for a few friends only.
+
+## Features
+
 - The stream never breaks off: while nothing plays, listeners get silence, and the music comes back as soon as you press play.
 - A few seconds behind the app, like a radio: the jukebox itself adds well under a second, the rest is the player's buffer.
 - Players that ask for ICY metadata (radio players, SinusBot) get the current song as the stream title.
 - Needs a **Spotify Premium** account (librespot only works with Premium).
-
-Note: Spotify's terms don't allow rebroadcasting its music. Keep the stream private (bound to localhost or a
-hard-to-guess `STREAM_PATH`) and for a few friends only.
 
 ## Running
 
@@ -84,9 +86,27 @@ Map editor → draw an area around the jukebox → property **Play audio file** 
 
 `GET /health` tells whether the jukebox is logged in and how many people listen.
 
+## Contributing
+
+Bug reports and ideas are welcome as issues. If you want to change something yourself:
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m 'Add your feature'`
+4. Push the branch: `git push origin feature/your-feature`
+5. Open a pull request
+
+How to run it locally is described under [Running](#running). For bigger changes, please open an issue first so we can talk about it.
+
 ## License
 
-This project is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). librespot is MIT licensed, ffmpeg is LGPL/GPL (installed from Debian).
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)** License.
+
+- **License**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+By contributing, you agree that your contributions will be licensed under the same license.
+
+librespot is MIT licensed, ffmpeg is LGPL/GPL (installed from Debian).
 
 ## Contact
 
